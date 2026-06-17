@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sociology Monopoly: Inequality Edition</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;color:#222}
+header{background:#1f2933;color:#fff;padding:24px;text-align:center}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.notice{background:#fff8d6;border-left:6px solid #e0aa00;padding:12px;border-radius:8px}
+button{background:#1f2933;color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer}
+input,select{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Sociology Monopoly: Inequality Edition</h1>
+<p>Work in progress exploring inequality, redlining, and environmental injustice.</p>
+</header>
+<div class="container">
+<div class="card" id="setup">
+<h2>Game Setup</h2>
+<div class="notice">Social classes are assigned randomly with unequal starting resources.</div>
+<br>
+<label>Players</label>
+<select id="count" onchange="build()"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+<div id="fields" class="grid"></div><br>
+<button onclick="startGame()">Start Game</button>
+</div>
+<div class="card hidden" id="game">
+<h2 id="turn"></h2>
+<p>This is the clean starter file. Future versions will add the full square Monopoly board, properties, redlining maps, and environmental justice events.</p>
+<div id="players"></div>
+</div>
+</div>
+<script>
+const classes=[
+{name:'Upper Class',money:2600,salary:2600,w:5},
+{name:'Upper Middle Class',money:1500,salary:1500,w:15},
+{name:'Middle Class',money:840,salary:840,w:30},
+{name:'Working Class',money:450,salary:450,w:35},
+{name:'Working Poor',money:-240,salary:-240,w:15}
+];
+let players=[];
+function build(){
+ const c=+document.getElementById('count').value;
+ const f=document.getElementById('fields');f.innerHTML='';
+ for(let i=0;i<c;i++){
+  f.innerHTML+=`<div><label>Player ${i+1}</label><input id='p${i}' value='Player ${i+1}'></div>`;
+ }
+}
+function pickClass(){
+ let total=classes.reduce((a,b)=>a+b.w,0),r=Math.random()*total;
+ for(const c of classes){if(r<c.w) return c; r-=c.w;}
+ return classes[classes.length-1];
+}
+function startGame(){
+ players=[];
+ const c=+document.getElementById('count').value;
+ for(let i=0;i<c;i++){
+   const cls=pickClass();
+   players.push({name:document.getElementById('p'+i).value,class:cls.name,money:cls.money,salary:cls.salary});
+ }
+ document.getElementById('setup').classList.add('hidden');
+ document.getElementById('game').classList.remove('hidden');
+ document.getElementById('turn').textContent='Random Class Assignment';
+ const out=document.getElementById('players');
+ out.innerHTML='<ul>'+players.map(p=>`<li><b>${p.name}</b>: ${p.class} | Starting Money: $${p.money} | Salary: $${p.salary}</li>`).join('')+'</ul>';
+}
+build();
+</script>
+</body>
+</html>
